@@ -1052,6 +1052,23 @@ bool MetadataBuilder::UpdateBlockDeviceInfo(size_t index, const BlockDeviceInfo&
     return true;
 }
 
+bool MetadataBuilder::GrowBlockDevicesToLiveSize(const IPartitionOpener& opener) {
+    bool grew = false;
+    for (size_t i = 0; i < block_devices_.size(); i++) {
+        auto& block_device = block_devices_[i];
+        BlockDeviceInfo live;
+        if (!opener.GetInfo(GetBlockDevicePartitionName(i), &live) ||
+            live.size <= block_device.size || !VerifyDeviceProperties(live) ||
+            geometry_.logical_block_size % live.logical_block_size != 0 ||
+            live.size % geometry_.logical_block_size != 0) {
+            continue;
+        }
+        block_device.size = live.size;
+        grew = true;
+    }
+    return grew;
+}
+
 bool MetadataBuilder::ResizePartition(Partition* partition, uint64_t requested_size,
                                       const std::vector<Interval>& free_region_hint) {
     // Align the space needed up to the nearest sector.

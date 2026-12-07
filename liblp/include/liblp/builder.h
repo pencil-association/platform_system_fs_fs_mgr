@@ -350,6 +350,10 @@ class MetadataBuilder {
     bool GetBlockDeviceInfo(const std::string& partition_name, BlockDeviceInfo* info) const;
     bool UpdateBlockDeviceInfo(const std::string& partition_name, const BlockDeviceInfo& info);
 
+    // Grow recorded block device sizes to match larger live devices.
+    // Returns true if any recorded size grew.
+    bool GrowBlockDevicesToLiveSize(const IPartitionOpener& opener);
+
     // Require the expanded metadata header. This is exposed for testing, and
     // is normally only called as needed by other methods.
     void RequireExpandedMetadataHeader();
