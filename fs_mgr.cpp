@@ -2325,6 +2325,10 @@ bool fs_mgr_verity_is_check_at_most_once(const android::fs_mgr::FstabEntry& entr
 }
 
 std::string fs_mgr_get_super_partition_name() {
+    return fs_mgr_get_super_partition_name(UINT32_MAX);
+}
+
+std::string fs_mgr_get_super_partition_name(uint32_t slot) {
 #ifndef MICRODROID
     // Devices upgrading to dynamic partitions are allowed to specify a super
     // partition name. This includes cuttlefish, which is a non-A/B device.
@@ -2333,11 +2337,15 @@ std::string fs_mgr_get_super_partition_name() {
         return super_partition;
     }
     if (fs_mgr_get_boot_config("super_partition", &super_partition)) {
+        if (slot < 2 && !fs_mgr_get_slot_suffix().empty()) {
+            super_partition += slot == 0 ? "_a" : "_b";
+        }
         return super_partition;
     }
     return LP_METADATA_DEFAULT_PARTITION_NAME;
 #else
     // Microdroid should not use super partition at all
+    (void)slot;
     return "";
 #endif
 }

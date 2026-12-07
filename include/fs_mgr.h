@@ -101,6 +101,7 @@ int fs_mgr_setup_verity(android::fs_mgr::FstabEntry* fstab, bool wait_for_verity
 
 // Return the name of the super partition if it exists.
 std::string fs_mgr_get_super_partition_name();
+std::string fs_mgr_get_super_partition_name(uint32_t slot);
 
 // Set readonly for the block device
 bool fs_mgr_set_blk_ro(const std::string& blockdev, bool readonly = true);
